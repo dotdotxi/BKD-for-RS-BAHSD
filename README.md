@@ -53,7 +53,6 @@ Total loss: `λ1·L1 + λ2·L2 + λ3·L3 + λ4·L4 + λ5·L5`
 | `scripits/download_pretrained.py` | Download teacher & student checkpoints |
 | `train.py` | Teacher supervised training |
 | `distillation_tier_analysis.py` | Optional standalone tier re-evaluation |
-| `REPRODUCE.md` | Exact commands for main & ablation experiments |
 | `DATA.md` | Dataset licenses & download |
 
 ---
@@ -72,11 +71,7 @@ Optional standalone re-evaluation: `distillation_tier_analysis.py` (requires `--
 
 ## Pretrained checkpoints
 
-Manifest 包含 **4 个教师** + **4 个 BAHSD 学生**（Beauty / ML-1M × BERT / SAS 主实验），见 [checkpoints/manifest.json](checkpoints/manifest.json)。
-
-1. Upload `.pth` files to Zenodo / Hugging Face / Google Drive ([guide](checkpoints/README.md))
-2. Fill `url` and `sha256` in `checkpoints/manifest.json`
-3. Run:
+Run:
 
 ```bash
 python scripits/download_pretrained.py --verify              # all
@@ -84,9 +79,7 @@ python scripits/download_pretrained.py --section teachers  # teachers only
 python scripits/download_pretrained.py --only bert2bert/beauty/default
 ```
 
-Or train from scratch with `train.py` + `run_bahsd_cli.py` ([REPRODUCE.md](REPRODUCE.md)).
-
-GitHub About / Topics template: [GITHUB.md](GITHUB.md).
+Or train from scratch with `train.py` + `run_bahsd_cli.py` .
 
 ---
 
@@ -114,13 +107,13 @@ python scripits/download_datasets.py --dataset all --preprocess
 | Amazon Beauty | `data/beauty/beauty.csv` |
 | ML-1M | `data/ml-1m/ratings.dat` 等 |
 
-教师权重默认路径：`experiments/{model}/{dataset}/models/best_acc_model.pth`
+teacher's default path：`experiments/{model}/{dataset}/models/best_acc_model.pth`
 
 ---
 
 ## 1. default hyperparameters
 
-| 参数 | 值 |
+| parameters | value |
 |------|-----|
 | `dropout_ratio_1` / `dropout_ratio_2` | 0.5 / 0.75 |
 | `lambda_1` ~ `lambda_5` | 1.0 / 1.0 / 1.0 / 0.5 / 0.1 |
@@ -129,9 +122,9 @@ python scripits/download_datasets.py --dataset all --preprocess
 | `num_negatives` | 256 |
 | `num_generated_seqs` | 5000 |
 | `seed` | 98765 |
-| 分层方法 | CDF（head=0.8, tail=0.6） |
+| tier method | CDF（head=0.8, tail=0.6） |
 
-L1–L3 内部混合：`0.7 × ranking + 0.3 × KL`（见 `bahsd_integration.py`）。
+L1–L3：`0.7 × ranking + 0.3 × KL`（see `bahsd_integration.py`）。
 
 ---
 
@@ -202,18 +195,18 @@ python scripits/run_bahsd_cli.py --dataset_code beauty --model bert --teacher be
 
 ## 3. ablation experiment
 
-与 `scripits/run_bahsd_beauty_bert.sh` 一致（可将 `--num_generated_seqs` 改为 500 做快速验证）：
+same as  `scripits/run_bahsd_beauty_bert.sh`（ set `--num_generated_seqs` to 500 to validate quickly）：
 
-| ID | description | `export_suffix` | 关键差异 |
+| ID | description | `export_suffix` | difference |
 |----|------|-----------------|----------|
-| 1 | Full BAHSD | `default` | 默认 λ |
+| 1 | Full BAHSD | `default` | default λ |
 | 2 | No L4（Contrastive） | `no_l4` | `lambda_4=0` |
 | 3 | No L5（InfoNCE） | `no_l5` | `lambda_5=0` |
 | 4 | Only L3+L5 | `only_l3l5` | `lambda_1=lambda_2=lambda_4=0` |
 | 5 | enhance L4 | `high_l4` | `lambda_4=1.0` |
 | 6 | enhance L5 | `high_l5` | `lambda_5=0.5` |
-| 7 | Dropout 0.3/0.6 | `dr03_06` | 更激进 dropout |
-| 8 | Dropout 0.7/0.9 | `dr07_09` | 更保守 dropout |
+| 7 | Dropout 0.3/0.6 | `dr03_06` | more aggressive dropout |
+| 8 | Dropout 0.7/0.9 | `dr07_09` | more conservative dropout |
 | 9 | Low temperature | `low_temp` | `T=2, τ=0.07` |
 | 10 | High temperature | `high_temp` | `T=8` |
 
